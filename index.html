@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<style>
+:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0}
+img{max-width:100%}
+[hidden]{display:none!important}
+</style>
+<title>Treino do Lucas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap">
+<style>
+/* Layout: coluna única para celular; cabeçalho fixo com os seletores, lista do dia logo abaixo, regras no fim. */
+:root {
+  --bg: #f3f5f8;
+  --surface: #ffffff;
+  --fg: #141a24;
+  --muted: #5b6676;
+  --line: #d9dfe8;
+  --accent: #1d4ed8;
+  --accent-fg: #ffffff;
+  --accent-soft: #e3ebfd;
+  --done: #8a94a3;
+  --font-display: "Barlow Condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "Barlow", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1218;
+    --surface: #171d27;
+    --fg: #eef2f7;
+    --muted: #9aa6b6;
+    --line: #2a3340;
+    --accent: #7aa2ff;
+    --accent-fg: #0b1220;
+    --accent-soft: #1c2740;
+    --done: #6b7686;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1218;
+  --surface: #171d27;
+  --fg: #eef2f7;
+  --muted: #9aa6b6;
+  --line: #2a3340;
+  --accent: #7aa2ff;
+  --accent-fg: #0b1220;
+  --accent-soft: #1c2740;
+  --done: #6b7686;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.45;
+}
+.wrap {
+  max-width: 560px;
+  margin: 0 auto;
+  padding-inline: 16px;
+  padding-block: 0 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Cabeçalho fixo */
+.top {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 5;
+  background: var(--bg);
+  padding-block: 14px 12px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.top h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.75rem;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+.days {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+.day {
+  font: inherit;
+  color: var(--fg);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 2px 7px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  cursor: pointer;
+  min-width: 0;
+}
+.day b {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.15rem;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+.day span {
+  font-size: 0.72rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.day[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-fg);
+}
+.day[aria-pressed="true"] span { color: var(--accent-fg); }
+.day.today:not([aria-pressed="true"]) { border-color: var(--accent); }
+
+.switches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.seg {
+  flex: 1 1 150px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 3px;
+  gap: 3px;
+}
+.seg button {
+  font: inherit;
+  font-weight: 500;
+  font-size: 0.9rem;
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  padding: 7px 6px;
+  cursor: pointer;
+}
+.seg button[aria-pressed="true"] {
+  background: var(--accent-soft);
+  color: var(--fg);
+  font-weight: 600;
+}
+button:focus-visible, summary:focus-visible, input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Dia */
+.dayhead {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.dayhead h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.6rem;
+  line-height: 1.1;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+.dayhead p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+.phase-note {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--fg);
+  background: var(--accent-soft);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.ex {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 14px;
+  border-top: 1px solid var(--line);
+}
+.ex:first-child { border-top: 0; }
+.ex input {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.ex .txt { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ex .name { font-weight: 600; line-height: 1.25; }
+.ex .hint { font-size: 0.82rem; color: var(--muted); }
+.ex .dose {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.45rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-align: right;
+}
+.ex .dose small {
+  display: block;
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: 0.72rem;
+  color: var(--muted);
+  margin-top: 3px;
+}
+.ex.done .name { color: var(--done); text-decoration: line-through; }
+.ex.done .dose { color: var(--done); }
+
+.tools { display: flex; justify-content: flex-end; }
+.clear {
+  font: inherit;
+  font-size: 0.88rem;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 7px 12px;
+  cursor: pointer;
+}
+
+/* Regras */
+.rules { display: flex; flex-direction: column; gap: 8px; }
+.rules h2 {
+  margin: 0 0 2px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.2rem;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+details {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0 14px;
+}
+summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 12px 0;
+}
+details ul {
+  margin: 0;
+  padding: 0 0 14px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--fg);
+  font-size: 0.95rem;
+}
+.week {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+  margin-bottom: 14px;
+}
+.week td { padding: 6px 0; border-top: 1px solid var(--line); }
+.week tr:first-child td { border-top: 0; }
+.week td:first-child { color: var(--muted); width: 5.5em; }
+.foot { color: var(--muted); font-size: 0.82rem; margin: 0; }
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>Treino do Lucas</h1>
+    <div class="days" id="days" role="group" aria-label="Dia de treino"></div>
+    <div class="switches">
+      <div class="seg" role="group" aria-label="Fase">
+        <button type="button" id="fase-1" data-fase="1">Fase 1</button>
+        <button type="button" id="fase-2" data-fase="2">Fase 2</button>
+      </div>
+      <div class="seg" role="group" aria-label="Local">
+        <button type="button" id="local-academia" data-local="academia">Academia</button>
+        <button type="button" id="local-casa" data-local="casa">Casa</button>
+      </div>
+    </div>
+  </header>
+
+  <main style="display:flex;flex-direction:column;gap:14px">
+    <div class="dayhead">
+      <h2 id="day-title"></h2>
+      <p id="day-meta"></p>
+    </div>
+    <p class="phase-note" id="phase-note"></p>
+    <ul class="list" id="list"></ul>
+    <div class="tools"><button type="button" class="clear" id="clear">Limpar marcações de hoje</button></div>
+  </main>
+
+  <section class="rules">
+    <h2>Regras</h2>
+    <details id="d-semana">
+      <summary>Semana</summary>
+      <table class="week">
+        <tr><td>Segunda</td><td>Inferior A, quadríceps</td></tr>
+        <tr><td>Terça</td><td>Superior A, ênfase em empurrar</td></tr>
+        <tr><td>Quarta</td><td>Descanso</td></tr>
+        <tr><td>Quinta</td><td>Inferior B, posterior</td></tr>
+        <tr><td>Sexta</td><td>Superior B, ênfase em puxar</td></tr>
+        <tr><td>Sábado</td><td>Inferior C leve, braços e ombros</td></tr>
+        <tr><td>Domingo</td><td>Descanso</td></tr>
+      </table>
+    </details>
+    <details id="d-esforco">
+      <summary>Esforço e descanso</summary>
+      <ul>
+        <li>Compostos: pare quando ainda sobrarem 2 a 3 repetições. Descanse 2 a 3 minutos.</li>
+        <li>Isoladores e máquinas: pare quando sobrarem 1 a 2 repetições. Descanse 1 a 2 minutos.</li>
+        <li>Amplitude completa, com atenção à parte alongada do movimento.</li>
+        <li>Escolha a carga por essa regra de esforço. As cargas antigas não são meta agora.</li>
+      </ul>
+    </details>
+    <details id="d-progressao">
+      <summary>Como subir a carga</summary>
+      <ul>
+        <li>Cada exercício tem uma faixa de repetições, por exemplo 6 a 10.</li>
+        <li>Quando todas as séries chegarem ao topo da faixa, suba a menor carga possível e recomece da base.</li>
+        <li>Anote carga e repetições de toda série.</li>
+      </ul>
+    </details>
+    <details id="d-fases">
+      <summary>Fases e semana leve</summary>
+      <ul>
+        <li>Fase 1: semanas 3 a 6 desde a volta. Menos séries, sempre longe da falha.</li>
+        <li>Fase 2: da semana 7 em diante. Acrescente uma série por exercício a cada uma ou duas semanas, só enquanto o desempenho subir, até os números da Fase 2.</li>
+        <li>Semana leve: se o desempenho cair em duas sessões seguidas do mesmo treino, ou a cada 6 a 8 semanas, faça uma semana com metade das séries e a mesma carga.</li>
+      </ul>
+    </details>
+    <details id="d-ombro">
+      <summary>Ombro e cervical</summary>
+      <ul>
+        <li>Sem desenvolvimento acima da cabeça por enquanto. Teste leve a partir da semana 7; só entra se não doer durante nem no dia seguinte.</li>
+        <li>Incômodo leve que some ao parar é aceitável. Dor que aumenta a cada série ou continua no dia seguinte tira o exercício do treino.</li>
+        <li>Pescoço neutro no supino e nas remadas. No leg press, não empurre a cabeça contra o encosto.</li>
+        <li>Fora do plano: remada alta, puxada por trás da nuca, encolhimento.</li>
+        <li>Isto é prática de treino. O que o seu médico disser vale mais.</li>
+      </ul>
+    </details>
+    <p class="foot">As marcações ficam só neste aparelho e zeram no dia seguinte. O plano completo, com a dieta, está na nota Protocolo Lucas no Obsidian.</p>
+  </section>
+</div>
+
+<script>
+(function () {
+  // c = composto (true) ou isolador (false); f1/f2 = séries por fase; casa = troca para treino em casa
+  var DAYS = [
+    { id: "infA", dow: 1, abbr: "Seg", tag: "Inf A", title: "Inferior A", sub: "Quadríceps", ex: [
+      { n: "Agachamento hack", h: "ou Smith com os pés à frente", casa: "Agachamento com barra", hc: "calcanhar elevado, tronco reto; frontal ou goblet se a barra incomodar a cervical", f1: 3, f2: 4, r: "6–10", c: true },
+      { n: "Leg press", h: "pés baixos e próximos", casa: "Búlgaro com halteres", hc: "passada curta, tronco reto", f1: 2, f2: 3, r: "10–15", c: true },
+      { n: "Cadeira extensora", f1: 2, f2: 3, r: "12–15", c: false },
+      { n: "Cadeira ou mesa flexora", casa: "Mesa flexora", f1: 2, f2: 3, r: "10–15", c: false },
+      { n: "Panturrilha em pé", casa: "Panturrilha unilateral no degrau", hc: "com halter", f1: 2, f2: 3, r: "10–15", c: false },
+      { n: "Abdominal na polia", casa: "Abdominal com carga no chão", f1: 2, f2: 3, r: "10–15", c: false }
+    ]},
+    { id: "supA", dow: 2, abbr: "Ter", tag: "Sup A", title: "Superior A", sub: "Ênfase em empurrar", ex: [
+      { n: "Supino reto com barra", f1: 3, f2: 4, r: "6–10", c: true },
+      { n: "Remada com apoio no peito", h: "máquina ou cavalinho", casa: "Remada unilateral com halter", hc: "mão apoiada no banco", f1: 3, f2: 3, r: "8–12", c: true },
+      { n: "Supino inclinado com halteres", h: "banco a cerca de 30°", hc: "banco a cerca de 30°", f1: 2, f2: 3, r: "8–12", c: true },
+      { n: "Puxada alta, pegada neutra", casa: "Barra fixa", hc: "pegada neutra ou supinada", f1: 2, f2: 3, r: "8–12", c: true },
+      { n: "Elevação lateral", h: "polia ou halteres", hc: "halteres", f1: 2, f2: 3, r: "12–20", c: false },
+      { n: "Tríceps na polia", casa: "Tríceps testa ou coice", f1: 2, f2: 3, r: "10–15", c: false },
+      { n: "Face pull", casa: "Crucifixo inverso curvado", hc: "halteres leves", f1: 2, f2: 2, r: "15–20", c: false }
+    ]},
+    { id: "infB", dow: 4, abbr: "Qui", tag: "Inf B", title: "Inferior B", sub: "Posterior", ex: [
+      { n: "Cadeira flexora sentada", casa: "Mesa flexora", f1: 3, f2: 4, r: "8–12", c: false },
+      { n: "Leg press", casa: "Búlgaro com halteres", hc: "passada curta, tronco reto", f1: 2, f2: 3, r: "8–12", c: true },
+      { n: "Stiff com halteres", f1: 2, f2: 2, r: "8–12", c: true },
+      { n: "Cadeira extensora", f1: 2, f2: 2, r: "12–15", c: false },
+      { n: "Panturrilha sentado", casa: "Panturrilha unilateral no degrau", hc: "com halter", f1: 2, f2: 3, r: "12–20", c: false },
+      { n: "Abdominal infra", hc: "na barra fixa", f1: 2, f2: 3, r: "10–15", c: false }
+    ]},
+    { id: "supB", dow: 5, abbr: "Sex", tag: "Sup B", title: "Superior B", sub: "Ênfase em puxar", ex: [
+      { n: "Barra fixa", h: "puxada alta enquanto não voltar à barra", f1: 3, f2: 4, r: "6–10", c: true },
+      { n: "Supino inclinado", h: "máquina ou barra", hc: "barra ou halteres", f1: 3, f2: 3, r: "8–12", c: true },
+      { n: "Remada unilateral com halter", h: "com apoio", hc: "com apoio", f1: 2, f2: 3, r: "8–12", c: true },
+      { n: "Crucifixo na máquina", h: "ou crossover", casa: "Crucifixo com halteres", f1: 2, f2: 3, r: "12–15", c: false },
+      { n: "Rosca direta", f1: 2, f2: 3, r: "8–12", c: false },
+      { n: "Elevação lateral", f1: 2, f2: 3, r: "12–20", c: false },
+      { n: "Crucifixo inverso", casa: "Crucifixo inverso curvado", hc: "halteres leves", f1: 2, f2: 2, r: "15–20", c: false }
+    ]},
+    { id: "infC", dow: 6, abbr: "Sáb", tag: "Inf C", title: "Inferior C leve", sub: "Braços e ombros", ex: [
+      { n: "Cadeira extensora unilateral", f1: 2, f2: 3, r: "12–20", c: false },
+      { n: "Leg press ou hack, leve", casa: "Búlgaro com halteres, leve", f1: 0, f2: 2, r: "12–15", c: true },
+      { n: "Mesa flexora", f1: 2, f2: 2, r: "12–15", c: false },
+      { n: "Rosca inclinada com halteres", f1: 2, f2: 3, r: "10–15", c: false },
+      { n: "Tríceps testa ou polia", casa: "Tríceps testa", f1: 2, f2: 3, r: "10–15", c: false },
+      { n: "Elevação lateral", f1: 2, f2: 3, r: "12–20", c: false },
+      { n: "Panturrilha", casa: "Panturrilha unilateral no degrau", hc: "com halter", f1: 2, f2: 3, r: "10–15", c: false }
+    ]}
+  ];
+
+  var KEY = "treino-lucas-v1";
+  function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+
+  var now = new Date();
+  var todayStr = now.getFullYear() + "-" + (now.getMonth() + 1) + "-" + now.getDate();
+  var dow = now.getDay();
+  function dayForToday() {
+    for (var step = 0; step < 7; step++) {
+      var d = (dow + step) % 7;
+      for (var i = 0; i < DAYS.length; i++) if (DAYS[i].dow === d) return DAYS[i].id;
+    }
+    return DAYS[0].id;
+  }
+
+  var saved = load();
+  var state = {
+    fase: saved.fase === 2 ? 2 : 1,
+    local: saved.local === "casa" ? "casa" : "academia",
+    day: dayForToday(),
+    ticksDate: todayStr,
+    ticks: saved.ticksDate === todayStr && saved.ticks ? saved.ticks : {}
+  };
+
+  var $ = function (id) { return document.getElementById(id); };
+  var daysEl = $("days"), listEl = $("list");
+
+  DAYS.forEach(function (d) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "day" + (d.dow === dow ? " today" : "");
+    b.dataset.day = d.id;
+    b.innerHTML = "<b>" + d.abbr + "</b><span>" + d.tag + "</span>";
+    b.addEventListener("click", function () { state.day = d.id; render(); });
+    daysEl.appendChild(b);
+  });
+
+  document.querySelectorAll("[data-fase]").forEach(function (b) {
+    b.addEventListener("click", function () { state.fase = Number(b.dataset.fase); save(); render(); });
+  });
+  document.querySelectorAll("[data-local]").forEach(function (b) {
+    b.addEventListener("click", function () { state.local = b.dataset.local; save(); render(); });
+  });
+  $("clear").addEventListener("click", function () { state.ticks = {}; save(); render(); });
+
+  function render() {
+    var day = DAYS.filter(function (d) { return d.id === state.day; })[0];
+    var casa = state.local === "casa";
+
+    daysEl.querySelectorAll(".day").forEach(function (b) {
+      b.setAttribute("aria-pressed", b.dataset.day === state.day ? "true" : "false");
+    });
+    document.querySelectorAll("[data-fase]").forEach(function (b) {
+      b.setAttribute("aria-pressed", Number(b.dataset.fase) === state.fase ? "true" : "false");
+    });
+    document.querySelectorAll("[data-local]").forEach(function (b) {
+      b.setAttribute("aria-pressed", b.dataset.local === state.local ? "true" : "false");
+    });
+
+    var rows = day.ex.filter(function (e) { return (state.fase === 1 ? e.f1 : e.f2) > 0; });
+    var total = rows.reduce(function (s, e) { return s + (state.fase === 1 ? e.f1 : e.f2); }, 0);
+
+    $("day-title").textContent = day.title;
+    $("day-meta").textContent = day.sub + " · " + rows.length + " exercícios · " + total + " séries";
+    $("phase-note").textContent = state.fase === 1
+      ? "Fase 1, volta: semanas 3 a 6. Todas as séries longe da falha, sobrando 2 a 3 repetições."
+      : "Fase 2, construção: da semana 7 em diante. Estes são os números de chegada; suba uma série por exercício a cada uma ou duas semanas.";
+
+    listEl.innerHTML = "";
+    rows.forEach(function (e, i) {
+      var sets = state.fase === 1 ? e.f1 : e.f2;
+      var name = casa && e.casa ? e.casa : e.n;
+      var hint = casa ? (e.hc || (e.casa ? "" : e.h) || "") : (e.h || "");
+      var rest = e.c ? "descanso 2–3 min" : "descanso 1–2 min";
+      var tickKey = day.id + ":" + i;
+      var id = "tick-" + day.id + "-" + i;
+
+      var li = document.createElement("li");
+      li.className = "ex" + (state.ticks[tickKey] ? " done" : "");
+
+      var cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.id = id;
+      cb.checked = !!state.ticks[tickKey];
+      cb.setAttribute("aria-label", "Feito: " + name);
+      cb.addEventListener("change", function () {
+        if (cb.checked) state.ticks[tickKey] = 1; else delete state.ticks[tickKey];
+        li.classList.toggle("done", cb.checked);
+        save();
+      });
+
+      var txt = document.createElement("label");
+      txt.className = "txt";
+      txt.htmlFor = id;
+      var nm = document.createElement("span");
+      nm.className = "name";
+      nm.textContent = name;
+      txt.appendChild(nm);
+      var ht = document.createElement("span");
+      ht.className = "hint";
+      ht.textContent = (hint ? hint + " · " : "") + rest;
+      txt.appendChild(ht);
+
+      var dose = document.createElement("div");
+      dose.className = "dose";
+      dose.textContent = sets + " × " + e.r;
+      var sm = document.createElement("small");
+      sm.textContent = "séries × reps";
+      dose.appendChild(sm);
+
+      li.appendChild(cb);
+      li.appendChild(txt);
+      li.appendChild(dose);
+      listEl.appendChild(li);
+    });
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
